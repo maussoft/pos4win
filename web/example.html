@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pos4win example</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --line: #d8dbe0; --muted: #667; --ok: #1f9d3a; --warn: #b7791f; --bad: #c53030; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1d2330; background: #f5f6f8; }
+  header { display: flex; align-items: center; gap: 1em; padding: .7em 1.2em; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; }
+  header h1 { font-size: 1.15em; margin: 0; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1em; padding: 1em 1.2em; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: .8em 1em 1em; min-width: 0; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 1em; margin: 0 0 .6em; }
+  h3 { font-size: .9em; margin: .9em 0 .4em; color: var(--muted); font-weight: 600; }
+  label { display: inline-flex; align-items: center; gap: .35em; margin: 0 .9em .45em 0; white-space: nowrap; }
+  input[type=number] { width: 5.5em; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { padding: .2em .35em; border: 1px solid #b9bec7; border-radius: 4px; background: #fff; }
+  textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  button { padding: .3em .8em; border: 1px solid #9aa1ad; border-radius: 4px; background: #fff; cursor: pointer; margin: 0 .3em .3em 0; }
+  button.primary { background: #1f9d3a; border-color: #1f9d3a; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; }
+  .muted { color: var(--muted); }
+  .badge { padding: .1em .6em; border-radius: 1em; font-size: .85em; background: #e2e5ea; }
+  .badge.ok { background: #d5f2dc; color: #14632a; } .badge.bad { background: #fbd9d9; color: #8a1f1f; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: .25em .5em; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.selected td { background: #eef8f0; }
+  tbody tr { cursor: pointer; }
+  .log { height: 14em; overflow: auto; background: #10141b; color: #d6dae2; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: .5em; border-radius: 4px; white-space: pre-wrap; word-break: break-all; }
+  .log .err { color: #ff8a8a; } .log .evt { color: #8fd3ff; } .log .ok { color: #8ee59f; }
+  .preview { display: flex; gap: 1em; align-items: flex-start; }
+  .preview canvas { border: 1px solid var(--line); max-width: 220px; height: auto; background: #fff; }
+  .grow { flex: 1; min-width: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>pos4win example</h1>
+  <span id="state" class="badge">not connected</span>
+  <button id="connect" class="primary">Connect</button>
+  <button id="disconnect" disabled>Disconnect</button>
+  <span id="version" class="muted"></span>
+</header>
+<main>
+  <section class="wide">
+    <h2>Printers</h2>
+    <div class="row">
+      <button id="list">Refresh</button>
+      <span class="muted">Click a printer to use it below. Selected: <b id="printer">none</b></span>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Driver</th><th>Default</th><th>dpi</th><th>Connection</th><th>Trays</th><th>Paper sizes</th></tr></thead>
+      <tbody id="printers"><tr><td colspan="7" class="muted">Connect to list the printers.</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Print an image</h2>
+    <div class="preview">
+      <canvas id="canvas" width="576" height="400"></canvas>
+      <div class="grow">
+        <h3>Receipt drawn on a canvas</h3>
+        <label>Paper <select id="paper">
+          <option value="576,72">80 mm (576 dots, 72 mm)</option>
+          <option value="384,48">58 mm (384 dots, 48 mm)</option>
+        </select></label>
+        <textarea id="lines" rows="6">Coffee shop
+--
+2x Cappuccino       7.00
+1x Croissant        2.50
+--
+TOTAL               9.50
+Thank you!</textarea>
+        <label>Or an image file <input id="file" type="file" accept="image/*"></label>
+      </div>
+    </div>
+    <h3>Options</h3>
+    <div class="row">
+      <label>Copies <input id="copies" type="number" min="1" value="1"></label>
+      <label>Job name <input id="jobName" value="pos4win example"></label>
+      <label>Orientation <select id="orientation"><option>portrait</option><option>landscape</option></select></label>
+      <label>Units <select id="units"><option>mm</option><option>in</option></select></label>
+      <label>Width <input id="width" type="number" step="any" value="72"></label>
+      <label>Height <input id="height" type="number" step="any"></label>
+      <label>Margins <input id="margins" type="number" step="any" value="0"></label>
+      <label><input id="fit" type="checkbox" checked> Fit</label>
+      <label>dpi <input id="dpi" type="number" value="96"></label>
+    </div>
+    <button id="print" class="primary">Print</button>
+  </section>
+
+  <section>
+    <h2>Raw printing and the cash drawer</h2>
+    <p class="muted">Bytes go to the printer unchanged. Write them as text with escapes:
+      <code>\x1B</code>, <code>\n</code>, <code>\r</code>, <code>\t</code>, <code>\\</code>. Line breaks in the box are left out.</p>
+    <div class="row">
+      <button data-raw="escpos">ESC/POS receipt</button>
+      <button data-raw="zpl">ZPL label</button>
+      <button data-raw="epl">EPL label</button>
+    </div>
+    <textarea id="raw" rows="6"></textarea>
+    <div class="row">
+      <label>Job name <input id="rawJob" value="pos4win raw"></label>
+      <button id="sendRaw" class="primary">Send raw</button>
+    </div>
+    <h3>Cash drawer</h3>
+    <div class="row">
+      <button data-drawer="\x1Bp\x00\x19\xFA">Open drawer 1 (ESC p 0)</button>
+      <button data-drawer="\x1Bp\x01\x19\xFA">Open drawer 2 (ESC p 1)</button>
+      <button data-drawer="\x07">Star (BEL)</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Printer status and jobs</h2>
+    <div class="row">
+      <button id="watch">Watch all printers</button>
+      <button id="unwatch">Stop watching</button>
+      <button id="status">Status of selected</button>
+    </div>
+    <div class="row">
+      <label>Job id <input id="jobId" type="number" min="1"></label>
+      <button id="cancel">Cancel job</button>
+      <button id="cancelAll">Cancel all jobs</button>
+    </div>
+    <h3>Printer events</h3>
+    <div id="printerLog" class="log"></div>
+  </section>
+
+  <section>
+    <h2>Serial ports</h2>
+    <div class="row">
+      <button id="ports">Refresh</button>
+      <label>Port <select id="port"></select></label>
+      <label>Baud <select id="baud"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
+      <label>Data bits <select id="dataBits"><option>7</option><option selected>8</option></select></label>
+      <label>Stop bits <select id="stopBits"><option selected>1</option><option>1.5</option><option>2</option></select></label>
+      <label>Parity <select id="parity"><option>none</option><option>odd</option><option>even</option><option>mark</option><option>space</option></select></label>
+      <label>Flow <select id="flow"><option>none</option><option>rtscts</option><option>xonxoff</option></select></label>
+      <label>Encoding <input id="encoding" placeholder="e.g. CP437" size="8"></label>
+    </div>
+    <div class="row">
+      <button id="open">Open</button>
+      <button id="close">Close</button>
+    </div>
+    <div class="row">
+      <label class="grow">Send <input id="serialData" value="R" style="flex:1"></label>
+      <label>End <select id="eol"><option value="">none</option><option value="\r">CR</option><option value="\n" selected>LF</option><option value="\r\n">CR LF</option></select></label>
+      <label><input id="hex" type="checkbox"> Hex bytes</label>
+      <button id="send" class="primary">Send</button>
+    </div>
+    <h3>Received</h3>
+    <div id="serialLog" class="log"></div>
+  </section>
+
+  <section class="wide">
+    <h2>Log</h2>
+    <div id="log" class="log"></div>
+  </section>
+</main>
+<script src="/pos4win.js"></script>
+<script src="/example.js"></script>
+</body>
+</html>

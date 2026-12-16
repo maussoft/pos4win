@@ -1,0 +1,8 @@
+{
+  "name": "pos4win-e2e",
+  "private": true,
+  "description": "Runs web/pos4win.js against a pos4win built from this repository.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

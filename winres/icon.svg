@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!--
+    The pos4win icon: a receipt printer with a torn-off receipt coming out
+    of its paper slot. No backdrop. Everything sits on a 16 unit grid, so it stays
+    readable at 16 px (one grid unit is one pixel there), which is the size
+    of the icon in the notification area.
+
+    This green printer is the program, and in the notification area it means
+    ready. tools/genicon renders it to PNG, and makes the grey printer (no
+    site paired yet) and the amber printer (printing) from it by replacing
+    the two colours of the gradient.
+  -->
+  <defs>
+    <linearGradient id="printer" gradientUnits="userSpaceOnUse" x1="16" y1="16" x2="240" y2="224">
+      <stop offset="0" stop-color="#5BD46D"/>
+      <stop offset="1" stop-color="#1F9D3A"/>
+    </linearGradient>
+  </defs>
+
+  <g fill="url(#printer)" fill-rule="evenodd">
+    <!-- the receipt, torn off at the top, with a printed line and an
+         item with its price, coming out of the paper slot of the printer -->
+    <path d="M80,32 l16,-16 l16,16 l16,-16 l16,16 l16,-16 l16,16 v96 h-96 Z
+             M96,56 v16 h64 v-16 Z
+             M96,88 v16 h32 v-16 Z
+             M144,88 v16 h16 v-16 Z"/>
+    <!-- the printer: a wide, low body with the lid seam and the status
+         light in front -->
+    <path d="M40,144 h176 a16,16 0 0 1 16,16 v48 a16,16 0 0 1 -16,16 h-176 a16,16 0 0 1 -16,-16 v-48 a16,16 0 0 1 16,-16 Z
+             M48,176 v16 h112 v-16 Z
+             M184,176 v16 h16 v-16 Z"/>
+  </g>
+</svg>
