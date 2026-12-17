@@ -41,15 +41,22 @@ Network Access):
 
 Choose "Allow". The browser remembers it for that site. Dismissing the
 prompt three times counts as blocking it; the site's permissions (the icon
-left of the address) can undo that. Until it is allowed, `connect()` fails
-with "pos4win is not running on this computer", so mention the prompt in
-your error message:
+left of the address) can undo that.
+
+Until it is allowed, the loader's `connect()` fails with code `blocked`, and
+a message that says what to do. When pos4win is not installed or not
+running, the code is `not-running`, so a page can offer the download:
 
 ```js
 pos4win.connect().catch(e => {
-  alert(e.message + "\nIf the browser asked to access apps on this device, choose Allow.");
+  if (e.code === 'not-running') showInstallHelp(); // link to the releases
+  else alert(e.message);
 });
 ```
+
+The loader asks the browser for the permission (the Permissions API) after
+the tray could not be reached. Browsers that do not report it, such as
+Firefox for now, always get `not-running`.
 
 On managed computers an administrator can allow the site for everyone, so
 nobody sees the prompt:

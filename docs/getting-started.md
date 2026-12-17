@@ -47,8 +47,9 @@ pos4win.connect().then(pos => {
 }).catch(e => alert(e.message));
 ```
 
-`connect()` rejects with "pos4win is not running on this computer" when the
-tray is not running, and with the reason when the tray refuses the page (see
+`connect()` rejects with code `not-running` when the tray is not installed or
+not running, with code `blocked` when the browser does not let the page
+reach it, and with the reason when the tray refuses the page (see
 [Connecting from the browser](connecting.md)). The first site that connects
 is paired with the tray; that needs no setup.
 

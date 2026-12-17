@@ -23,14 +23,17 @@ updates the client. Set `data-port` on its script tag for another port.
 
 ### `pos4win.connect({port}) → Promise<Connection>`
 
-Rejects with "pos4win is not running on this computer", or with the reason
-the tray refused the page (for example, it is paired with another site).
+Rejects with code `not-running` ("pos4win is not running on this
+computer"), with code `blocked` when the browser does not let the page reach
+the tray (see [Connecting](connecting.md#the-browsers-local-network-prompt)),
+or with the reason the tray refused the page (for example, it is paired with
+another site).
 
 ### `pos4win.load()`
 
 Only in the loader: loads the client from the tray without connecting, and
-rejects when the tray is not running. Use it to show early whether pos4win
-is there.
+rejects with code `not-running` or `blocked` like `connect()`. Use it to
+show early whether pos4win is there.
 
 ### `pos4win.toBase64(image)`
 

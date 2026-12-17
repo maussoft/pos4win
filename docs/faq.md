@@ -19,6 +19,7 @@ Edge, Firefox and other Chromium based browsers.
   your site cannot connect, the browser is blocking the site: allow it in
   the browser's local network prompt, see
   [Connecting from the browser](connecting.md#the-browsers-local-network-prompt).
+  In Chrome and Edge the loader reports that itself, with code `blocked`.
 - If the page does not load, check `pos4win.log` in `%APPDATA%\pos4win`.
   "address already in use" means another program has port 19100; change the
   [port](deployment.md#settings).

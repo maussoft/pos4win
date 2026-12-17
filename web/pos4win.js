@@ -180,7 +180,7 @@
         conn.version().then(function () { resolve(conn); }, function (e) { ws.close(); reject(e); });
       };
       ws.onerror = function () {
-        if (!conn) reject(PosError('pos4win is not running on this computer'));
+        if (!conn) reject(PosError('pos4win is not running on this computer', 'not-running'));
       };
     });
   }
