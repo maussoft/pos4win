@@ -31,6 +31,7 @@ type Options struct {
 	DataDir         string   // "" for %APPDATA%\pos4win
 	Port            int      // 0 for the configured port
 	VirtualPrinters []string // file-backed printers, for testing
+	Demo            bool     // a made-up paired site, for screenshots; nothing is kept
 }
 
 const (
@@ -52,6 +53,7 @@ const (
 // App is the tray program.
 type App struct {
 	version string
+	demo    bool
 	cfg     config.Config
 	svc     *service.Service
 	wnd     *ui.Main
@@ -65,6 +67,9 @@ type App struct {
 // Run shows the tray icon and serves until the user quits. It returns the
 // exit code.
 func Run(version string, opts Options) int {
+	if opts.Demo {
+		return runDemo(version)
+	}
 	dir := opts.DataDir
 	if dir == "" {
 		dir = config.DefaultDataDir()
@@ -98,7 +103,11 @@ func Run(version string, opts Options) int {
 		return 1
 	}
 	log.Printf("%s %s listening on ws://localhost:%d", appName, version, cfg.Port)
+	return a.run()
+}
 
+// run makes the window and handles its messages until the user quits.
+func (a *App) run() int {
 	a.wnd = ui.NewMain(ui.OptsMain().
 		Title(appName).
 		ClassName(appName).
@@ -282,13 +291,15 @@ func (a *App) showMenu() {
 			a.refresh()
 		}
 	case cmdStatusPage:
-		shellOpen(fmt.Sprintf("http://localhost:%d/", a.cfg.Port))
+		shellOpen(a.url())
 	case cmdExample:
-		shellOpen(fmt.Sprintf("http://localhost:%d/example", a.cfg.Port))
+		shellOpen(a.url() + "example")
 	case cmdOpenData:
 		shellOpen(a.cfg.DataDir)
 	case cmdAutostart:
-		if err := a.setAutostart(!a.autostart()); err == nil {
+		if a.demo {
+			a.cfg.Autostart = !a.cfg.Autostart
+		} else if err := a.setAutostart(!a.autostart()); err == nil {
 			err = a.cfg.Save()
 			if err != nil {
 				a.msgBox("The setting could not be saved.\n\n"+err.Error(), co.MB_ICONEXCLAMATION)
@@ -303,6 +314,14 @@ func (a *App) showMenu() {
 	case cmdExit:
 		h.DestroyWindow()
 	}
+}
+
+// url is the address of the pages of the server.
+func (a *App) url() string {
+	if a.demo {
+		return "http://" + a.svc.Addr() + "/"
+	}
+	return fmt.Sprintf("http://localhost:%d/", a.cfg.Port)
 }
 
 func shellOpen(target string) {
@@ -360,7 +379,7 @@ func autostartCommand() string {
 }
 
 func (a *App) autostart() bool {
-	if installed() {
+	if a.demo || installed() {
 		return a.cfg.Autostart
 	}
 	k, err := registry.OpenKey(registry.CURRENT_USER, runKey, registry.QUERY_VALUE)

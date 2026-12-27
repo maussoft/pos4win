@@ -25,7 +25,7 @@ import (
 // version is set at build time by release.sh (-ldflags -X main.version=...).
 var version = "dev"
 
-const usage = "Usage: pos4win [--autostart] [--port N] [--data-dir DIR] [--virtual-printer NAME]..."
+const usage = "Usage: pos4win [--autostart] [--port N] [--data-dir DIR] [--virtual-printer NAME]... | --demo"
 
 func main() {
 	var opts ui.Options
@@ -41,6 +41,8 @@ func main() {
 		switch strings.ToLower(strings.TrimLeft(args[i], "-/")) {
 		case "autostart":
 			opts.Autostart = true
+		case "demo":
+			opts.Demo = true
 		case "port":
 			p, err := strconv.Atoi(value(&i))
 			if err != nil || p <= 0 || p > 65535 {

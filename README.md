@@ -8,6 +8,8 @@ small JavaScript client over a WebSocket on localhost. Written in Go with
 It needs no certificates, no server and no setup: the first site that
 connects is paired, and other sites are refused (see "Security").
 
+![The menu of pos4win](screenshot.png)
+
 ## Features
 
 - A printer icon in the notification area: grey while no site is paired,
@@ -140,6 +142,12 @@ The icons, manifest and version info are compiled from `winres/` into
 `run.sh` builds `pos4win.exe` and runs it with Wine. Under Wine pos4win also
 sees the printers of the Linux computer, through CUPS. A virtual printer
 writes each page to a PNG file in `virtual-printers\` in the data folder.
+
+`./run.sh --demo` starts it paired with a site that is made up, for screenshots.
+It has a data folder of its own among the temporary files and listens on a free
+port, so it can run next to the real one.
+
+`./screenshot.sh` makes the picture in this readme, with `--demo` in Wine.
 
 On Linux pos4win also runs without a user interface, with virtual printers
 only, which is what the end-to-end tests use:

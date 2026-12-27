@@ -6,6 +6,7 @@
 # Cross compiles pos4win.exe for Windows and runs it with Wine:
 #
 #   ./run.sh
+#   ./run.sh --demo     # a made up paired site, for screenshots
 #
 #   ./run.sh --virtual-printer "Receipt Printer"
 #
